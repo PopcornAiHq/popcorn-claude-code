@@ -5,14 +5,14 @@
     "email": "support@popcorn.ai"
   },
   "metadata": {
-    "description": "Work on your Popcorn trackers from Claude Code",
-    "version": "0.27.10"
+    "description": "Deprecated: no longer developed. To use Popcorn from Claude, follow https://docs.popcorn.ai/get-started.md",
+    "version": "0.27.11"
   },
   "plugins": [
     {
       "name": "popcorn",
       "source": "./",
-      "description": "Read channels, send updates, and change what your trackers track",
+      "description": "Deprecated: no longer developed. To use Popcorn from Claude, follow https://docs.popcorn.ai/get-started.md",
       "author": { "name": "Popcorn" },
       "keywords": ["popcorn", "tracker", "automation"],
       "category": "productivity"

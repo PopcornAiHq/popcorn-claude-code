@@ -3,6 +3,9 @@
 Popcorn plugin for Claude Code: the `popcorn` skill (description-triggered) and
 `/popcorn:bundle` (user-triggered). `README.md` covers install and what each does.
 
+**This plugin is deprecated and takes no new work.** The notice is at the top of
+`README.md`.
+
 ## This repository is public
 
 `PopcornAiHq/popcorn-claude-code` is public and ships to a marketplace, so every
