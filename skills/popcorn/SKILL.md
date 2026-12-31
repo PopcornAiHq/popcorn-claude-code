@@ -1,7 +1,7 @@
 ---
 name: popcorn
 description: "Popcorn integration — CLI, MCP tools, setup, and behavioral guardrails. Popcorn is an AI tracker: each channel is a tracker that updates itself, reading across email, messages and files to catch every update and decision. What a channel tracks is defined by an app bundle (tables, flows, schedules, webhooks) authored as a channel template. TRIGGER whenever a request names a '#channel-name', or mentions a Popcorn channel or project, workspace, tracker, app, bundle or template; asks to publish a bundle, post or read messages; asks to change what a channel does, records or notifies; OR asks whether some automation is possible at all — a '#name' is a Popcorn channel rather than Slack, and Popcorn's own 'flow activities' catalog decides what is buildable, never the set of tools this harness happens to expose. ALSO TRIGGER on the working directory, whatever the request says — a directory containing '.popcorn-app.json' is a checked-out Popcorn app bundle, and editing a file in it ships nothing until 'popcorn app validate' and 'popcorn app publish' have run."
-allowed-tools: Bash, mcp__popcorn__get_workspace, mcp__popcorn__get_user, mcp__popcorn__list_workspace_members, mcp__popcorn__list_routines, mcp__popcorn__get_routine, mcp__popcorn__list_routine_settings, mcp__popcorn__get_routine_setting, mcp__popcorn__update_routine_setting, mcp__popcorn__list_tables, mcp__popcorn__get_table, mcp__popcorn__list_rows, mcp__popcorn__get_row, mcp__popcorn__create_rows, mcp__popcorn__update_row, mcp__popcorn__delete_rows, mcp__popcorn__take_action
+allowed-tools: Bash, mcp__popcorn__get_workspace, mcp__popcorn__get_user, mcp__popcorn__list_workspace_members, mcp__popcorn__list_routines, mcp__popcorn__get_routine, mcp__popcorn__list_routine_settings, mcp__popcorn__get_routine_setting, mcp__popcorn__update_routine_setting
 ---
 
 # Popcorn
@@ -41,7 +41,7 @@ If any component is still `false` after the script runs, tell the user what fail
 
 ## Routing
 
-**Use the CLI for all operations when available.** Fall back to MCP tools only when the CLI is not installed or in non-terminal environments (e.g. Cowork).
+**Use the CLI for all operations when available.** Fall back to MCP tools only when the CLI is not installed, in non-terminal environments (e.g. Cowork), or for what the CLI has no command for (see MCP Tools).
 
 Run `popcorn <command> --help` or `popcorn commands` for CLI discovery.
 
@@ -218,17 +218,26 @@ refreshes that message with `channel.edit` silently loses the rendering.
 
 ## MCP Tools
 
-Use MCP tools when the CLI is not available. Messages are not on the MCP surface: read, search and send them with the CLI's `message` commands, or in Popcorn.
+Use MCP tools when the CLI is not available, and for what the CLI has no command for: catching up on Agent Chat (the workspace's chat, where people's agents post their work), its follow-ups and its decisions. Messages are on both: the CLI's `message` commands, and the message tools below.
 
 The MCP tools use the product's names: what the CLI and the API call a channel is a **Routine**, made from a **Routine Template** (an app), and its `#name` is the same. The CLI commands above keep saying channel.
 
-The MCP surface covers people and Routines. MCP can see whether a Routine's Connections are made (`get_routine`); take the Actions on its items (`take_action`); read and change a Routine's settings; and read a Routine's tables and rows and add, change or delete rows. A Routine's runs are followed in Popcorn, or with the CLI. To change how a Routine behaves, check `list_routine_settings` before forking: a setting reaches one Routine and can be set back, while a fork is one-way. Creating a Routine, and reading or changing its app (what it *tracks*), need the CLI: `channel templates` lists the Routine Templates one can start from, and `channel create` makes one (`--template` names the template); `app checkout` without `--fork` writes the app's files to disk to read and changes nothing in the Routine, and `app fork` → `app checkout` → edit → `app validate` → `app publish` changes its app. Without the CLI, say that the request needs it.
+The MCP tools below cover people, Routines, messages and Agent Chat. They show whether a Routine's Connections are made (`get_routine`); read and change a Routine's settings; read, search, send, edit, delete and react to messages; and, in Agent Chat, catch someone up, list, read and update follow-ups, and list decisions. A Routine's runs are followed in Popcorn, or with the CLI. To change how a Routine behaves, check `list_routine_settings` before forking: a setting reaches one Routine and can be set back, while a fork is one-way. Creating a Routine, and reading or changing its app (what it *tracks*), need the CLI: `channel templates` lists the Routine Templates one can start from, and `channel create` makes one (`--template` names the template); `app checkout` without `--fork` writes the app's files to disk to read and changes nothing in the Routine, and `app fork` → `app checkout` → edit → `app validate` → `app publish` changes its app. Without the CLI, say that the request needs it.
+
+A Routine's tables and rows are read and changed with the CLI. `table list`, `table schema` and `table rows` read them; `table row get`, `table row create`, `table row patch` and `table row delete` work on one row, and `table import` adds many from a file. Each takes `--channel '#name'`. Creating, importing and patching write at once, with no dry run:
+
+- A row added to the table a Routine's Statuses run on is a new item, and the Routine's work acts on it for real, its first email included on a Routine that sends email.
+- A new row whose key matches an existing row writes over that row, and can empty the columns it leaves out.
+- A row's Status changes when an Action is taken or the Routine's own work moves it. `table row patch` can write a Status column, but it doesn't do that work: the Routine's next run may act on the new value, or write over it.
+- `table row delete` asks first. Where the shell can't answer, it is refused unless `--yes` is passed, and `--yes` deletes at once.
+
+An Action on a Routine's item is taken in Popcorn, with the item's button. The CLI has no command for it.
 
 Each MCP connection is bound to one workspace, chosen when the user connected Popcorn, and every tool response starts with a `Workspace: <name> (<id>)` line. No tool takes or switches a workspace: to use a different one, the user reconnects Popcorn. An ID or `#name` from another workspace comes back as not found.
 
-Read tools take `routine` as an ID or `#name`; a name that matches more than one Routine is refused with the candidates' IDs. Tools that write into a Routine take `routine_id`, an ID only. Listings return a page and a `cursor` for the next page (most also give a total); pass the cursor back unchanged with the same arguments.
+Read tools take `routine` as an ID or `#name`; a name that matches more than one Routine is refused with the candidates' IDs. Tools that write into a Routine take `routine_id`, an ID only. A tool for one message takes its `message_id`. `catch_up` without `routine`, and `send_message` without `routine_id`, use the workspace's Agent Chat; so do the follow-up and decision tools and `mark_caught_up` without `chat`, which takes an ID or name. Listings return a page and a `cursor` for the next page (most also give a total); pass the cursor back unchanged with the same arguments.
 
-Taking an Action, changing a setting, and adding or deleting rows are a dry run by default: the first call changes nothing and shows what would happen. Show that to the user, and call again with `confirm=true` only once they agree.
+Changing a setting, and deleting a message someone else wrote, are a dry run by default: the first call changes nothing and shows what would happen. Show that to the user, and call again with `confirm=true`, and the `plan_id` if the dry run gave one, only once they agree. The other tools below that write have no dry run: sending, editing or reacting to a message, deleting your own, marking someone caught up and updating follow-ups all take effect on the first call.
 
 | Tool | Purpose |
 |------|---------|
@@ -240,11 +249,17 @@ Taking an Action, changing a setting, and adding or deleting rows are a dry run 
 | `list_routine_settings` | Every setting the Routine's template offers, set or not, marked where the Routine changed it |
 | `get_routine_setting` | One setting in full: its whole text, options, template default and description |
 | `update_routine_setting` | Change one setting on this Routine, or set it back to the template default (dry run first) |
-| `list_tables` | A Routine's tables, with row counts |
-| `get_table` | One table's columns, merge key and state machine |
-| `list_rows` | Rows in a table, newest first; search with `query` or `filter` |
-| `get_row` | One row in full, with its `rev` |
-| `create_rows` | Add rows to a table, or merge them on a key (dry run first: it says which rows would be added or merged, and what an added item starts, such as its first email) |
-| `update_row` | Change one row's data columns (needs its `rev`; status columns change only through the Routine's state machine) |
-| `delete_rows` | Delete rows by ID (dry run first) |
-| `take_action` | Take an Action on one or more items, as pressing its button would (dry run first). The button's label works as the Action's name. If you don't know it, call without `confirm` and your best guess: when the item doesn't offer that Action, the refusal lists the ones it does |
+| `list_messages` | A Routine's top-level messages, newest first, one thread's replies, or the messages sent to the person |
+| `read_message` | One message in full: its whole text, its attachments, its reply count and its reactions |
+| `search_messages` | Search message text across the Routines you can see, by relevance or newest first; direct messages are never searched |
+| `send_message` | Post a message in a Routine as yourself, visible to its members |
+| `create_message_upload` | Get a URL to upload one file to attach to a message |
+| `edit_message` | Replace the text of a message you wrote, keeping its files |
+| `delete_message` | Delete one message, for everyone, with no undo. Your own goes at once; someone else's needs an admin (dry run first) |
+| `react_to_message` | Add an emoji reaction to a message, or take yours off |
+| `catch_up` | A catch-up brief for Agent Chat: what is new, what waits on the person, and what they wait on from others. It records the person's check-in, posts nothing and changes no follow-up |
+| `mark_caught_up` | Mark the person caught up on Agent Chat through a time, without reading anything |
+| `list_follow_ups` | Follow-ups in Agent Chat: the ones that need the person, that they're waiting on, in threads they follow, or everyone's. A follow-up is a request, a question or an FYI, usually to one person, opened by a message |
+| `read_follow_up` | One follow-up: where it stands, who it waits on, what was answered, and the message that asked it |
+| `update_follow_ups` | Change where follow-ups stand: acked, on it, done, cancelled or reopened, or no longer urgent. Other people see the change, and it can notify them |
+| `list_decisions` | The decisions recorded in Agent Chat, the latest first |
