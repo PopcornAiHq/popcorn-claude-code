@@ -228,10 +228,12 @@ A Routine's tables and rows are read and changed with the CLI. `table list`, `ta
 
 - A row added to the table a Routine's Statuses run on is a new item, and the Routine's work acts on it for real, its first email included on a Routine that sends email.
 - A new row whose key matches an existing row writes over that row, and can empty the columns it leaves out.
-- A row's Status changes when an Action is taken or the Routine's own work moves it. `table row patch` on a Status column changes the value without doing that work.
+- A row's Status changes when an Action is taken or the Routine's own work moves it. `table row patch` can write a Status column, but it doesn't do that work: the Routine's next run may act on the new value, or write over it.
 - `table row delete` asks first. Where the shell can't answer, it is refused unless `--yes` is passed, and `--yes` deletes at once.
 
 An Action on a Routine's item is taken in Popcorn, with the item's button. The CLI has no command for it.
+
+Without the CLI, say that reading or changing a table needs it.
 
 Each MCP connection is bound to one workspace, chosen when the user connected Popcorn, and every tool response starts with a `Workspace: <name> (<id>)` line. No tool takes or switches a workspace: to use a different one, the user reconnects Popcorn. An ID or `#name` from another workspace comes back as not found.
 
