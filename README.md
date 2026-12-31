@@ -1,5 +1,9 @@
 # popcorn-claude-code
 
+> **This plugin is deprecated and no longer developed.** Copies already installed
+> aren't removed. To use Popcorn from Claude, connect it by following
+> https://docs.popcorn.ai/get-started.md.
+
 Work on your Popcorn trackers from [Claude Code](https://claude.ai/code).
 
 [Popcorn](https://www.popcorn.ai/) is an AI tracker — it reads across email,
@@ -13,14 +17,14 @@ and change that bundle.
 
 ## Install
 
-In Claude Code:
+Not recommended, because the plugin is deprecated. To connect Popcorn to Claude,
+follow the [get-started guide](https://docs.popcorn.ai/get-started.md) instead.
+These commands still install the plugin in Claude Code:
 
 ```
 /plugin marketplace add PopcornAiHq/popcorn-claude-code
 /plugin install popcorn@popcorn
 ```
-
-> Tip: Enable auto-update for this marketplace in `/plugin` → Marketplaces to stay current.
 
 ## What's Included
 
@@ -35,7 +39,7 @@ This plugin works with either transport:
 |---|---|---|
 | Install | Auto-installed on first use | Auto-configured on first use |
 | Updates | Auto-updates itself (or `popcorn upgrade`) | Server-side (transparent) |
-| Features | Full (30+ commands) | 6 tools (conversations only) |
+| Features | Full (30+ commands) | Popcorn's MCP tools; can't publish bundles |
 | Context usage | Minimal (runs in shell) | Higher (MCP tool calls) |
 | Recommended | Yes — preferred for all operations | Always available for conversational features |
 

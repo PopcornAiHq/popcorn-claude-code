@@ -1,7 +1,7 @@
 {
   "name": "popcorn",
-  "description": "Work on your Popcorn trackers from Claude Code",
-  "version": "0.27.9",
+  "description": "Deprecated: no longer developed. To use Popcorn from Claude, follow https://docs.popcorn.ai/get-started.md",
+  "version": "0.27.11",
   "author": {
     "name": "Popcorn",
     "email": "support@popcorn.ai"
