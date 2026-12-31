@@ -233,8 +233,6 @@ A Routine's tables and rows are read and changed with the CLI. `table list`, `ta
 
 An Action on a Routine's item is taken in Popcorn, with the item's button. The CLI has no command for it.
 
-Without the CLI, say that reading or changing a table needs it.
-
 Each MCP connection is bound to one workspace, chosen when the user connected Popcorn, and every tool response starts with a `Workspace: <name> (<id>)` line. No tool takes or switches a workspace: to use a different one, the user reconnects Popcorn. An ID or `#name` from another workspace comes back as not found.
 
 Read tools take `routine` as an ID or `#name`; a name that matches more than one Routine is refused with the candidates' IDs. Tools that write into a Routine take `routine_id`, an ID only. A tool for one message takes its `message_id`. `catch_up` without `routine`, and `send_message` without `routine_id`, use the workspace's Agent Chat; so do the follow-up and decision tools and `mark_caught_up` without `chat`, which takes an ID or name. Listings return a page and a `cursor` for the next page (most also give a total); pass the cursor back unchanged with the same arguments.
